@@ -1,4 +1,4 @@
-import type { Plugin } from "@opencode-ai/plugin";
+import type { Plugin, PluginInput } from "@opencode-ai/plugin";
 
 import { claudeCompatConfigSchema } from "./config/schema.ts";
 import {
@@ -12,7 +12,7 @@ import type { ClaudeCompatConfig } from "./types.ts";
 export function createClaudeCompatPlugin(config: ClaudeCompatConfig): Plugin {
   const resolvedConfig = claudeCompatConfigSchema.parse(config);
 
-  return async () => {
+  return async (input: PluginInput) => {
     if (!resolvedConfig.enabled) {
       return {
         config: async () => {
@@ -27,7 +27,7 @@ export function createClaudeCompatPlugin(config: ClaudeCompatConfig): Plugin {
       },
       event: createEventHandler(),
       "chat.message": createChatMessageHandler(),
-      "tool.execute.before": createToolExecuteBeforeHandler(),
+      "tool.execute.before": createToolExecuteBeforeHandler(input.worktree),
       "tool.execute.after": createToolExecuteAfterHandler(),
     };
   };
