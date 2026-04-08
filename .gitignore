@@ -32,3 +32,21 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# Personal notes
+notes/
+private/
+TODO*.md
+PERSONAL*.md
+
+# AI / Agent directories
+.factory/
+.agents/
+.agent/
+.codex/
+.claude/
+.cursor/
+.aider/
+.ai/
+.droid/
+.opencode/
