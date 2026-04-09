@@ -42,7 +42,7 @@
     "lint:fix": "oxlint --fix .",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node ./scripts/build-dist.mjs",
     "release:manifest": "node ./scripts/create-release-manifest.mjs",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
