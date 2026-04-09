@@ -22,10 +22,22 @@ The implementation is written from scratch for this repository and keeps the pro
 bun install
 ```
 
+To consume the published package in another project:
+
+```bash
+npm install cc2oc
+```
+
 ## Test
 
 ```bash
 bun run check
+```
+
+## Build
+
+```bash
+bun run build
 ```
 
 ## Plugin usage
@@ -90,3 +102,25 @@ Inspect the diff for $ARGUMENTS.
 - Invalid settings, command files, or MCP entries fail closed only where safety matters and otherwise degrade gracefully.
 - Settings and hook files are cached per plugin instance. If you edit them during a running session, reload the plugin or restart the host process to pick up changes.
 - The repository test suite includes end-to-end checks for settings, hooks, command loading, and MCP loading.
+
+## Release automation
+
+This repository publishes through GitHub Actions only.
+
+- Push a tag like `v1.2.3` to publish that exact version.
+- Or run the `Release` workflow manually and choose `patch`, `minor`, or `major`.
+
+Required GitHub secrets:
+
+- `NPM_TOKEN` with permission to publish the package on npm
+
+Manual workflow behavior:
+
+- resolves the next semantic version from the latest `v*` git tag
+- injects that version into the publishable `dist/package.json`
+- runs `bun run check`
+- builds `dist/`
+- creates a publishable `dist/package.json`
+- publishes to npm
+- creates and pushes the corresponding git tag
+- creates a GitHub release if one does not already exist
