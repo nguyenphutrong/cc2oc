@@ -112,7 +112,19 @@ This repository publishes through GitHub Actions only.
 
 Required GitHub secrets:
 
-- `NPM_TOKEN` with permission to publish the package on npm
+- none for npm publish when Trusted Publishing is configured correctly
+
+Configure **Trusted Publishing** on npm instead of storing `NPM_TOKEN` in GitHub:
+
+1. open your package on npm
+2. go to `Settings` → `Trusted Publisher`
+3. add this GitHub Actions publisher
+   - GitHub owner: `nguyenphutrong`
+   - repository: `cc2oc`
+   - workflow filename: `release.yml`
+4. keep the repository URL in `package.json` matching the real GitHub repo exactly
+
+With Trusted Publishing enabled, npm uses GitHub OIDC at publish time and you do not need a long-lived publish token in repository secrets.
 
 Manual workflow behavior:
 
@@ -121,6 +133,6 @@ Manual workflow behavior:
 - runs `bun run check`
 - builds `dist/`
 - creates a publishable `dist/package.json`
-- publishes to npm
+- publishes to npm through Trusted Publishing
 - creates and pushes the corresponding git tag
 - creates a GitHub release if one does not already exist
