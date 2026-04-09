@@ -66,4 +66,33 @@ Inspect the diff
 
     expect(config.command).toBeUndefined();
   });
+
+  it("injects MCP servers into OpenCode config", async () => {
+    const worktree = join(tempDir, "workspace");
+    await mkdir(worktree, { recursive: true });
+    await writeFile(
+      join(worktree, ".mcp.json"),
+      JSON.stringify({
+        mcpServers: {
+          docs: {
+            url: "https://example.com/mcp",
+          },
+        },
+      }),
+    );
+
+    const handler = createConfigHandler({ enabled: true }, worktree);
+    const config = {} as Parameters<ReturnType<typeof createConfigHandler>>[0];
+
+    await handler(config);
+
+    expect(config.mcp?.docs).toEqual({
+      type: "remote",
+      url: "https://example.com/mcp",
+      headers: undefined,
+      enabled: undefined,
+      timeout: undefined,
+      oauth: undefined,
+    });
+  });
 });
