@@ -1,10 +1,40 @@
 {
   "name": "cc2oc",
-  "private": true,
+  "description": "Claude Code compatibility layer plugin for OpenCode",
+  "keywords": [
+    "claude-code",
+    "compatibility",
+    "mcp",
+    "opencode",
+    "plugin"
+  ],
+  "homepage": "https://github.com/nguyenphutrong/cc2oc#readme",
+  "bugs": {
+    "url": "https://github.com/nguyenphutrong/cc2oc/issues"
+  },
+  "license": "MIT",
+  "author": "Nguyen Phu Trong",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nguyenphutrong/cc2oc.git"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "type": "module",
-  "module": "index.ts",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./index.ts"
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "prepare": "lefthook install",
@@ -12,6 +42,8 @@
     "lint:fix": "oxlint --fix .",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
+    "build": "tsc -p tsconfig.build.json",
+    "release:manifest": "node ./scripts/create-release-manifest.mjs",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "check": "bun run lint && bun run format:check && bun run typecheck && bun run test"
@@ -26,9 +58,10 @@
     "@types/node": "^25.5.2",
     "lefthook": "^2.1.5",
     "oxfmt": "^0.44.0",
-    "oxlint": "^1.59.0"
+    "oxlint": "^1.59.0",
+    "typescript": "^5.9.3"
   },
-  "peerDependencies": {
-    "typescript": "^5"
+  "engines": {
+    "node": ">=18"
   }
 }
