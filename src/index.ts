@@ -25,10 +25,10 @@ export function createClaudeCompatPlugin(config: ClaudeCompatConfig): Plugin {
       config: async () => {
         return undefined;
       },
-      event: createEventHandler(),
+      event: createEventHandler(input.worktree),
       "chat.message": createChatMessageHandler(),
       "tool.execute.before": createToolExecuteBeforeHandler(input.worktree),
-      "tool.execute.after": createToolExecuteAfterHandler(),
+      "tool.execute.after": createToolExecuteAfterHandler(input.worktree),
     };
   };
 }

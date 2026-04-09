@@ -1,13 +1,19 @@
+import type {
+  CommandHook,
+  HookAction,
+  HookEvent,
+  HookMatcher,
+  HookMatcherInput,
+  HooksConfig,
+  HttpHook,
+  PermissionRule,
+} from "./config/settings.ts";
+
 export interface ClaudeCompatConfig {
   enabled: boolean;
   settingsPath?: string;
   commandsPath?: string;
   mcpsPath?: string;
-}
-
-export interface PermissionRule {
-  allow?: string[];
-  deny?: string[];
 }
 
 export interface CommandDefinition {
@@ -24,5 +30,17 @@ export interface CommandDefinition {
 
 export interface ClaudeSettings {
   permissions?: PermissionRule;
-  hooks?: Record<string, unknown>;
+  hooks?: HooksConfig;
 }
+
+// Re-export hook types
+export type {
+  CommandHook,
+  HookAction,
+  HookEvent,
+  HookMatcher,
+  HookMatcherInput,
+  HooksConfig,
+  HttpHook,
+  PermissionRule,
+};

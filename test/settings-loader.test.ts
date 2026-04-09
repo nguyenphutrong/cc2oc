@@ -125,11 +125,25 @@ describe("loadSettingsFile", () => {
   it("expands environment variables when loading", async () => {
     process.env.TEST_API_KEY = "my-secret-key";
     const settingsPath = join(tempDir, "settings.json");
-    await writeFile(settingsPath, JSON.stringify({ hooks: { apiKey: "${TEST_API_KEY}" } }));
+    await writeFile(
+      settingsPath,
+      JSON.stringify({
+        hooks: {
+          PreToolUse: [
+            {
+              hooks: [{ type: "http", url: "${TEST_API_KEY}" }],
+            },
+          ],
+        },
+      }),
+    );
 
     const result = await loadSettingsFile(settingsPath);
 
-    expect(result?.hooks?.apiKey).toBe("my-secret-key");
+    expect(result?.hooks?.PreToolUse?.[0]?.hooks?.[0]?.type).toBe("http");
+
+    const firstHook = result?.hooks?.PreToolUse?.[0]?.hooks?.[0];
+    expect(firstHook && "url" in firstHook ? firstHook.url : undefined).toBe("my-secret-key");
   });
 });
 
@@ -204,7 +218,11 @@ describe("loadEffectiveSettings", () => {
     // Global hooks
     await writeFile(
       join(tempDir, ".claude", "settings.json"),
-      JSON.stringify({ hooks: { globalHook: "value1" } }),
+      JSON.stringify({
+        hooks: {
+          PreToolUse: [{ hooks: [{ type: "command", command: "echo global" }] }],
+        },
+      }),
     );
 
     // Project hooks
@@ -212,13 +230,17 @@ describe("loadEffectiveSettings", () => {
     await mkdir(join(worktree, ".claude"), { recursive: true });
     await writeFile(
       join(worktree, ".claude", "settings.json"),
-      JSON.stringify({ hooks: { projectHook: "value2" } }),
+      JSON.stringify({
+        hooks: {
+          PostToolUse: [{ hooks: [{ type: "command", command: "echo project" }] }],
+        },
+      }),
     );
 
     const result = await loadEffectiveSettings(worktree);
 
-    expect(result.hooks?.globalHook).toBe("value1");
-    expect(result.hooks?.projectHook).toBe("value2");
+    expect(result.hooks?.PreToolUse?.[0]?.hooks?.[0]?.type).toBe("command");
+    expect(result.hooks?.PostToolUse?.[0]?.hooks?.[0]?.type).toBe("command");
   });
 });
 
