@@ -205,6 +205,23 @@ describe("loadEffectiveSettings", () => {
     expect(result.permissions?.deny).toBeUndefined();
   });
 
+  it("loads a custom settings path last for explicit overrides", async () => {
+    const worktree = tempDir;
+
+    await writeFile(
+      join(worktree, ".claude", "settings.json"),
+      JSON.stringify({ permissions: { allow: ["project-tool"] } }),
+    );
+    await writeFile(
+      join(worktree, "custom-settings.json"),
+      JSON.stringify({ permissions: { allow: ["custom-tool"] } }),
+    );
+
+    const result = await loadEffectiveSettings(worktree, "custom-settings.json");
+
+    expect(result.permissions?.allow).toEqual(["custom-tool"]);
+  });
+
   it("handles missing files gracefully", async () => {
     const worktree = join(tempDir, "empty-project");
     await mkdir(worktree, { recursive: true });
@@ -253,5 +270,11 @@ describe("getSettingsPaths", () => {
     expect(paths[0]).toInclude(process.env.HOME || "");
     expect(paths[1]).toBe("/worktree/.claude/settings.json");
     expect(paths[2]).toBe("/worktree/.claude/settings.local.json");
+  });
+
+  it("appends a custom settings path", () => {
+    const paths = getSettingsPaths("/worktree", "custom-settings.json");
+
+    expect(paths.at(-1)).toBe("/worktree/custom-settings.json");
   });
 });

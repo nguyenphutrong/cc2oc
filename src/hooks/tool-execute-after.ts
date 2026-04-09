@@ -6,7 +6,10 @@ type ToolExecuteAfterHook = NonNullable<Hooks["tool.execute.after"]>;
 type ToolExecuteAfterInput = Parameters<ToolExecuteAfterHook>[0];
 type ToolExecuteAfterOutput = Parameters<ToolExecuteAfterHook>[1];
 
-export function createToolExecuteAfterHandler(worktree: string): ToolExecuteAfterHook {
+export function createToolExecuteAfterHandler(
+  worktree: string,
+  settingsPath?: string,
+): ToolExecuteAfterHook {
   // Cache settings to avoid reloading on every tool execution
   let settingsCache: Awaited<ReturnType<typeof loadEffectiveSettings>> | null = null;
   let cachedWorktree: string | null = null;
@@ -14,7 +17,7 @@ export function createToolExecuteAfterHandler(worktree: string): ToolExecuteAfte
   return async (input: ToolExecuteAfterInput, output: ToolExecuteAfterOutput) => {
     // Load effective settings (with caching)
     if (cachedWorktree !== worktree || settingsCache === null) {
-      settingsCache = await loadEffectiveSettings(worktree);
+      settingsCache = await loadEffectiveSettings(worktree, settingsPath);
       cachedWorktree = worktree;
     }
 

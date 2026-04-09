@@ -24,10 +24,16 @@ export function createClaudeCompatPlugin(config: ClaudeCompatConfig): Plugin {
 
     return {
       config: createConfigHandler(resolvedConfig, input.worktree),
-      event: createEventHandler(input.worktree),
+      event: createEventHandler(input.worktree, resolvedConfig.settingsPath),
       "chat.message": createChatMessageHandler(),
-      "tool.execute.before": createToolExecuteBeforeHandler(input.worktree),
-      "tool.execute.after": createToolExecuteAfterHandler(input.worktree),
+      "tool.execute.before": createToolExecuteBeforeHandler(
+        input.worktree,
+        resolvedConfig.settingsPath,
+      ),
+      "tool.execute.after": createToolExecuteAfterHandler(
+        input.worktree,
+        resolvedConfig.settingsPath,
+      ),
     };
   };
 }

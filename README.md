@@ -1,15 +1,92 @@
 # cc2oc
 
-To install dependencies:
+`cc2oc` is an OpenCode plugin that adds a Claude Code compatibility layer for three core surfaces:
+
+- Claude settings and permission rules from `.claude/settings.json`
+- Claude commands from `~/.claude/commands/` and `.claude/commands/`
+- MCP servers from `.mcp.json`
+
+The implementation is written from scratch for this repository and keeps the project MIT-clean as required by `private/PLAN.md`.
+
+## What works today
+
+- Parse and merge Claude settings from global, project, and local files
+- Enforce `permissions.allow` / `permissions.deny` before tool execution
+- Bridge Claude hook events for `PreToolUse`, `PostToolUse`, `Notification`, and `Stop`
+- Load Claude markdown commands with project-over-global precedence
+- Load local stdio MCP servers and remote HTTP MCP servers with env expansion
+
+## Install
 
 ```bash
 bun install
 ```
 
-To run:
+## Test
 
 ```bash
-bun run index.ts
+bun run check
 ```
 
-This project was created using `bun init` in bun v1.3.3. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+## Plugin usage
+
+```ts
+import { createClaudeCompatPlugin } from "cc2oc";
+
+export default createClaudeCompatPlugin({
+  enabled: true,
+  settingsPath: ".claude/settings.json",
+  commandsPath: ".claude/commands",
+  mcpsPath: ".mcp.json",
+});
+```
+
+## Expected workspace layout
+
+```text
+your-project/
+├── .claude/
+│   ├── settings.json
+│   ├── settings.local.json
+│   └── commands/
+│       └── review.md
+└── .mcp.json
+```
+
+## Example Claude command
+
+```md
+---
+description: Review the current changes
+agent: build
+argument-hint: <path>
+---
+
+Inspect the diff for $ARGUMENTS.
+```
+
+## Example `.mcp.json`
+
+```json
+{
+  "mcpServers": {
+    "docs": {
+      "url": "https://example.com/mcp"
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem"],
+      "env": {
+        "TOKEN": "${MCP_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+## Notes
+
+- Project commands override global commands with the same name.
+- Invalid settings, command files, or MCP entries fail closed only where safety matters and otherwise degrade gracefully.
+- Settings and hook files are cached per plugin instance. If you edit them during a running session, reload the plugin or restart the host process to pick up changes.
+- The repository test suite includes end-to-end checks for settings, hooks, command loading, and MCP loading.

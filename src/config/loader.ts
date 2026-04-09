@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   claudeSettingsSchema,
   permissionRuleSchema,
@@ -72,13 +72,19 @@ export async function loadSettingsFile(filePath: string): Promise<ClaudeSettings
  * Get the paths to search for settings files.
  * Order: global -> project -> local (local overrides project, project overrides global)
  */
-export function getSettingsPaths(worktree: string): string[] {
+export function getSettingsPaths(worktree: string, customPath?: string): string[] {
   const home = getHomeDir();
-  return [
+  const paths = [
     join(home, ".claude", "settings.json"), // Global
     join(worktree, ".claude", "settings.json"), // Project
     join(worktree, ".claude", "settings.local.json"), // Local (gitignored)
   ];
+
+  if (customPath) {
+    paths.push(resolve(worktree, customPath));
+  }
+
+  return paths.filter((path, index) => paths.lastIndexOf(path) === index);
 }
 
 /**
@@ -86,8 +92,11 @@ export function getSettingsPaths(worktree: string): string[] {
  * Later files override earlier ones.
  * Fails gracefully on missing or invalid files.
  */
-export async function loadEffectiveSettings(worktree: string): Promise<ClaudeSettings> {
-  const paths = getSettingsPaths(worktree);
+export async function loadEffectiveSettings(
+  worktree: string,
+  customPath?: string,
+): Promise<ClaudeSettings> {
+  const paths = getSettingsPaths(worktree, customPath);
   const settings: ClaudeSettings = {};
 
   for (const path of paths) {

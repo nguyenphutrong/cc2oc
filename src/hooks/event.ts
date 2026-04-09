@@ -12,7 +12,7 @@ import {
 type EventHook = NonNullable<Hooks["event"]>;
 type EventInput = Parameters<EventHook>[0];
 
-export function createEventHandler(worktree: string): EventHook {
+export function createEventHandler(worktree: string, settingsPath?: string): EventHook {
   let settingsCache: Awaited<ReturnType<typeof loadEffectiveSettings>> | null = null;
   let cachedWorktree: string | null = null;
   const stopHookState = new Map<string, boolean>();
@@ -20,7 +20,7 @@ export function createEventHandler(worktree: string): EventHook {
   return async (input: EventInput) => {
     // Load effective settings (with caching)
     if (cachedWorktree !== worktree || settingsCache === null) {
-      settingsCache = await loadEffectiveSettings(worktree);
+      settingsCache = await loadEffectiveSettings(worktree, settingsPath);
       cachedWorktree = worktree;
     }
 
@@ -60,7 +60,11 @@ export function createEventHandler(worktree: string): EventHook {
         try {
           const result = await executeHooks(stopHooks, "session.idle", payload, context);
           if (typeof result.stopHookActive === "boolean") {
-            stopHookState.set(sessionID, result.stopHookActive);
+            if (result.stopHookActive) {
+              stopHookState.set(sessionID, true);
+            } else {
+              stopHookState.delete(sessionID);
+            }
           }
         } catch (error) {
           console.error("Stop hook error:", error);

@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import matter from "gray-matter";
@@ -26,6 +26,8 @@ export type OpenCodeCommandConfig = {
   model?: string;
   subtask?: boolean;
 };
+
+const MAX_COMMAND_FILE_SIZE_BYTES = 1_048_576;
 
 function getHomeDir(): string {
   return process.env.HOME || homedir();
@@ -99,6 +101,11 @@ async function loadCommandsFromDirectory(
   const commands = await Promise.all(
     files.map(async (filePath) => {
       try {
+        const fileStats = await stat(filePath);
+        if (fileStats.size > MAX_COMMAND_FILE_SIZE_BYTES) {
+          return null;
+        }
+
         const rawFile = await readFile(filePath, "utf8");
         return toCommandDefinition(directory, filePath, source, rawFile);
       } catch {
